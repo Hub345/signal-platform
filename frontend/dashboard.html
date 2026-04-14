@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — SignalEdge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<!-- TradingView Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body data-page="dashboard">
+
+<!-- Ticker -->
+<div class="ticker" style="margin-left:230px">
+  <div class="ticker-inner" id="tickerInner">
+    <div class="ticker-item"><span class="ticker-sym">Loading market data…</span></div>
+  </div>
+</div>
+
+<div class="dashboard-layout" style="padding-top:36px">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" style="top:36px">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">S</div>
+      SignalEdge
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-item active" data-section="overview" onclick="showSection('overview')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </div>
+      <div class="sidebar-item" data-section="chart" onclick="showSection('chart')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Live Chart
+      </div>
+      <div class="sidebar-item" data-section="signals" onclick="showSection('signals')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Signals
+      </div>
+      <div class="sidebar-item" data-section="strategies" onclick="showSection('strategies')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Strategies
+      </div>
+      <div class="sidebar-item" data-section="history" onclick="showSection('history')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM3 9h18M9 21V9"/></svg>
+        History
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="tier-pill">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Account</div>
+          <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px" id="userEmail">—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px">Tier</div>
+          <div style="font-size:12px;font-weight:700" id="tierName">Free</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px;justify-content:flex-start;gap:8px" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Log out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="dashboard-main">
+
+    <!-- Upgrade banner -->
+    <div class="upgrade-banner" id="upgradeBanner" style="display:none">
+      <div>
+        <h3>Unlock Premium Signals</h3>
+        <p>Add BNB, SOL, XRP, ADA, DOGE, MATIC + XGBoost Pro strategy</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="doUpgrade()" style="white-space:nowrap">
+        Upgrade — $9/mo
+      </button>
+    </div>
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="section" id="section-overview">
+      <div class="dashboard-header">
+        <div>
+          <div class="dashboard-title">Overview</div>
+          <div class="dashboard-sub">Your signal performance at a glance</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showSection('signals')">
+          Generate signal →
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total signals</div>
+          <div class="stat-value c-accent" id="statTotal">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wins</div>
+          <div class="stat-value c-green" id="statWins">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Losses</div>
+          <div class="stat-value c-red" id="statLosses">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Win rate</div>
+          <div class="stat-value" id="statWinRate">—</div>
+          <div class="stat-delta c-muted">session</div>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:600;margin-bottom:14px">Recent signals</div>
+      <div class="signals-grid" id="recentSignals">
+        <div class="empty">
+          <div class="empty-icon">📡</div>
+          No signals yet. <a href="#" onclick="showSection('signals')" style="color:var(--accent2)">Generate your first signal</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CHART ══ -->
+    <div class="section" id="section-chart" style="display:none">
+      <div class="dashboard-header">
+        <div>
+          <div class="dashboard-title">Live Chart</div>
+          <div class="dashboard-sub">Real-time candlestick data from Binance</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="live-dot"></span>
+          <span style="font-size:13px;font-weight:700;font-family:var(--mono)" id="livePrice">—</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-toolbar">
+          <select class="input" id="chartAsset" onchange="loadChartData(this.value,state.currentInterval)" style="width:160px">
+            <option value="BTCUSDT">BTC/USDT</option>
+            <option value="ETHUSDT">ETH/USDT</option>
+            <option value="BNBUSDT">BNB/USDT</option>
+            <option value="SOLUSDT">SOL/USDT</option>
+            <option value="XRPUSDT">XRP/USDT</option>
+          </select>
+          <div class="chart-intervals">
+            <button class="interval-btn active" data-interval="1m" onclick="setInterval_('1m')">1m</button>
+            <button class="interval-btn" data-interval="5m"  onclick="setInterval_('5m')">5m</button>
+            <button class="interval-btn" data-interval="15m" onclick="setInterval_('15m')">15m</button>
+            <button class="interval-btn" data-interval="1h"  onclick="setInterval_('1h')">1h</button>
+            <button class="interval-btn" data-interval="4h"  onclick="setInterval_('4h')">4h</button>
+            <button class="interval-btn" data-interval="1d"  onclick="setInterval_('1d')">1D</button>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadChartData(document.getElementById('chartAsset').value, state.currentInterval)">Refresh</button>
+        </div>
+        <div id="priceChart" style="width:100%;height:340px"></div>
+      </div>
+    </div>
+
+    <!-- ══ SIGNALS ══ -->
+    <div class="section" id="section-signals" style="display:none">
+      <div class="dashboard-header">
+        <div>
+          <div class="dashboard-title">Signal Generator</div>
+          <div class="dashboard-sub">Click an asset to generate a real-time AI signal</div>
+        </div>
+      </div>
+
+      <!-- Strategy selector -->
+      <div style="margin-bottom:18px">
+        <label style="font-size:12px;color:var(--muted);font-weight:500;display:block;margin-bottom:8px">Strategy</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="asset-btn active" id="strat-xgb" onclick="selectStrategy('xgb_v1','AI Prediction')">AI Prediction (XGBoost)</button>
+          <button class="asset-btn locked" id="strat-pro" onclick="doUpgrade()">XGBoost Pro ★</button>
+        </div>
+      </div>
+
+      <!-- Asset selector -->
+      <div style="margin-bottom:6px;font-size:12px;color:var(--muted);font-weight:500">Asset</div>
+      <div class="asset-row" id="assetRow"></div>
+
+      <!-- Interval selector -->
+      <div style="margin-bottom:18px;display:flex;gap:8px;align-items:center">
+        <span style="font-size:12px;color:var(--muted)">Timeframe:</span>
+        <div class="chart-intervals">
+          <button class="interval-btn active" data-interval="1m" onclick="setSignalInterval('1m')">1m</button>
+          <button class="interval-btn" data-interval="5m"  onclick="setSignalInterval('5m')">5m</button>
+          <button class="interval-btn" data-interval="15m" onclick="setSignalInterval('15m')">15m</button>
+          <button class="interval-btn" data-interval="1h"  onclick="setSignalInterval('1h')">1h</button>
+        </div>
+      </div>
+
+      <div class="loading-overlay" id="signalLoading" style="display:none">
+        <span class="spinner"></span> Fetching live data from Binance and running ML model…
+      </div>
+
+      <div class="signals-grid" id="signalsGrid">
+        <div class="empty">
+          <div class="empty-icon">🎯</div>
+          Select an asset above to generate a signal.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STRATEGIES ══ -->
+    <div class="section" id="section-strategies" style="display:none">
+      <div class="dashboard-header">
+        <div>
+          <div class="dashboard-title">Strategy Marketplace</div>
+          <div class="dashboard-sub">All strategies run on your own ML model — no third-party fees</div>
+        </div>
+      </div>
+      <div class="strat-grid" id="stratGrid">
+        <div class="empty"><span class="spinner"></span></div>
+      </div>
+    </div>
+
+    <!-- ══ HISTORY ══ -->
+    <div class="section" id="section-history" style="display:none">
+      <div class="dashboard-header">
+        <div>
+          <div class="dashboard-title">Signal History</div>
+          <div class="dashboard-sub">All signals from your current session</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Signal</th>
+              <th>Confidence</th>
+              <th>Pattern</th>
+              <th>Risk</th>
+              <th>Time (UTC)</th>
+              <th>Timeframe</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" class="empty">No history yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Chart section — lazy init when tab first opens
+let chartInited = false;
+const _showSection = window.showSection;
+window.showSection = function(name) {
+  // call base
+  if (typeof _showSection === 'function') _showSection(name);
+  // additional: init chart on first visit
+  if (name === 'chart' && !chartInited) {
+    chartInited = true;
+    setTimeout(() => {
+      initChart('priceChart');
+      const sel = document.getElementById('chartAsset');
+      loadChartData(sel ? sel.value : 'BTCUSDT', state.currentInterval);
+    }, 50);
+  }
+};
+
+function setSignalInterval(interval) {
+  state.currentInterval = interval;
+  document.querySelectorAll('#section-signals .interval-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.interval === interval);
+  });
+}
+
+function selectStrategy(id, label) {
+  document.querySelectorAll('#section-signals .asset-btn[id^="strat-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('strat-' + id.split('_')[0])?.classList.add('active');
+}
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
